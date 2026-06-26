@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zalo Web Chat</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/menu.css" />
+  </head>
+  <body>
+    <!-- ===================== ACCOUNT LOGIN (auth gate) ===================== -->
+    <div id="auth-screen" class="login-screen hidden">
+      <div class="login-card">
+        <div class="login-logo">Z</div>
+        <h1>Đăng nhập</h1>
+        <p class="login-sub">Đăng nhập để sử dụng Zalo Web.</p>
+        <form id="auth-form" class="auth-form">
+          <input
+            id="auth-username"
+            type="text"
+            placeholder="Tên đăng nhập"
+            autocomplete="username"
+          />
+          <input
+            id="auth-password"
+            type="password"
+            placeholder="Mật khẩu"
+            autocomplete="current-password"
+          />
+          <button type="submit" class="btn-primary">Đăng nhập</button>
+          <p id="auth-error" class="auth-error"></p>
+        </form>
+
+        <div id="otp-panel" class="otp-panel hidden">
+          <p class="login-sub">Xác thực 2 lớp — chọn cách nhận mã OTP:</p>
+          <div class="otp-methods">
+            <button type="button" class="btn-secondary otp-method" data-method="zalo">📱 Qua Zalo</button>
+            <button type="button" class="btn-secondary otp-method" data-method="email">✉️ Qua Email</button>
+          </div>
+          <div id="otp-verify" class="otp-verify hidden">
+            <input id="otp-code" type="text" inputmode="numeric" maxlength="6" placeholder="Nhập mã 6 số" autocomplete="one-time-code" />
+            <button type="button" id="otp-submit" class="btn-primary">Xác nhận</button>
+          </div>
+          <p id="otp-msg" class="otp-msg"></p>
+          <button type="button" id="otp-back" class="otp-back">← Quay lại đăng nhập</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== APP SHELL (multi-module) ===================== -->
+    <div id="app-shell" class="app-shell hidden">
+      <!-- LEFT: app navigation sidebar -->
+      <aside id="app-sidebar" class="app-sidebar">
+        <div class="app-account">
+          <button id="account-btn" class="account-btn">
+            <div id="account-avatar" class="avatar avatar-36"></div>
+            <div class="account-info">
+              <div id="account-name" class="account-name">admin</div>
+              <div class="account-sub">Tài khoản</div>
+            </div>
+            <span class="account-caret">▾</span>
+          </button>
+          <div id="account-dropdown" class="account-dropdown hidden">
+            <button class="dropdown-item" data-action="profile">👤 Thông tin cá nhân</button>
+            <button class="dropdown-item" data-action="config">⚙ Cấu hình</button>
+          </div>
+        </div>
+
+        <nav class="app-nav">
+          <button class="nav-item active" data-module="chat">
+            <span class="nav-icon">💬</span> Chat Zalo
+          </button>
+          <button class="nav-item" data-module="emails">
+            <span class="nav-icon">📧</span> Emails
+          </button>
+          <button class="nav-item" data-module="menu">
+            <span class="nav-icon">🍲</span> Quản lý thực đơn
+          </button>
+          <button class="nav-item" data-module="note">
+            <span class="nav-icon">📝</span> Note - Ghi chú
+          </button>
+        </nav>
+
+        <div class="app-sidebar-bottom">
+          <div id="backup-progress" class="backup-progress hidden">
+            <div class="backup-bar"><div id="backup-bar-fill" class="backup-bar-fill"></div></div>
+            <div id="backup-step" class="backup-step"></div>
+          </div>
+          <button id="btn-backup" class="nav-item backup-btn">
+            <span class="nav-icon">💾</span> Backup
+          </button>
+          <button id="btn-logout" class="nav-item logout">
+            <span class="nav-icon">⎋</span> Đăng xuất
+          </button>
+        </div>
+      </aside>
+
+      <!-- draggable divider -->
+      <div id="app-resizer" class="app-resizer" title="Kéo để đổi độ rộng"></div>
+
+      <!-- RIGHT: main content (modules) -->
+      <main id="app-main" class="app-main">
+        <!-- ===== module: Chat Zalo ===== -->
+        <section id="module-chat" class="module">
+          <!-- Zalo QR login screen -->
+          <div id="login-screen" class="login-screen hidden">
+            <div class="login-card">
+              <div class="login-logo">Z</div>
+              <h1>Zalo Web</h1>
+              <p class="login-sub">Đăng nhập bằng mã QR để bắt đầu trò chuyện.</p>
+
+              <button id="btn-login" class="btn-primary">LOGIN</button>
+
+              <div id="qr-panel" class="qr-panel hidden">
+                <div id="qr-image-wrap" class="qr-image-wrap">
+                  <img id="qr-image" alt="Mã QR đăng nhập" />
+                </div>
+                <p id="qr-scanned-name" class="qr-scanned hidden"></p>
+                <p id="qr-status" class="qr-status"></p>
+                <button id="btn-retry-qr" class="btn-secondary hidden">Tạo lại QR</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- chat 2-column -->
+          <div id="app-layout" class="app-layout hidden">
+            <!-- Left column: conversations -->
+            <aside class="thread-list">
+              <header class="sidebar-header">
+                <div id="me-avatar" class="avatar avatar-36"></div>
+                <div class="me-info">
+                  <div id="me-name" class="me-name">Zalo Web</div>
+                  <div class="me-status">Đang hoạt động</div>
+                </div>
+                <button id="btn-refresh" class="icon-btn" title="Làm mới danh bạ">⟳</button>
+              </header>
+
+              <div class="search-box">
+                <input id="thread-search" type="text" placeholder="Tìm cuộc trò chuyện…" />
+              </div>
+
+              <ul id="thread-list" class="threads"></ul>
+              <div id="thread-empty" class="thread-empty hidden">Chưa có cuộc trò chuyện nào.</div>
+            </aside>
+
+            <!-- Right column: chat -->
+            <main class="chat-main">
+              <header id="chat-header" class="chat-header hidden">
+                <div id="chat-avatar" class="avatar avatar-36"></div>
+                <div id="chat-title-text" class="chat-title-text"></div>
+              </header>
+
+              <div id="messages" class="messages"></div>
+
+              <div id="chat-empty" class="chat-empty">
+                Chọn một cuộc trò chuyện để xem tin nhắn.
+              </div>
+
+              <form id="send-form" class="send-form hidden">
+                <input
+                  id="message-input"
+                  type="text"
+                  placeholder="Nhập tin nhắn…"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-send">Gửi</button>
+              </form>
+            </main>
+          </div>
+        </section>
+
+        <!-- ===== module: Emails ===== -->
+        <section id="module-emails" class="module hidden"></section>
+
+        <!-- ===== module: Quản lý thực đơn (Loky Food) ===== -->
+        <section id="module-menu" class="module hidden"></section>
+
+        <!-- ===== module: Note - Ghi chú ===== -->
+        <section id="module-note" class="module hidden">
+          <div class="module-placeholder">
+            <div class="placeholder-icon">📝</div>
+            <h2>Note - Ghi chú</h2>
+            <p>Tính năng đang được xây dựng…</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- ===================== CONFIG MODAL ===================== -->
+    <div id="config-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <header class="modal-header">
+          <h2>Cấu hình</h2>
+          <button id="config-close" class="icon-btn" title="Đóng">✕</button>
+        </header>
+        <nav id="config-tabs" class="config-tabs"></nav>
+        <div id="config-tab-content" class="config-tab-content"></div>
+      </div>
+    </div>
+
+    <!-- ===================== KNOWLEDGE PREVIEW MODAL ===================== -->
+    <div id="kb-preview-modal" class="modal-overlay hidden">
+      <div class="modal">
+        <header class="modal-header">
+          <h2 id="kb-preview-title">Xem nội dung</h2>
+          <button id="kb-preview-close" class="icon-btn" title="Đóng">✕</button>
+        </header>
+        <p id="kb-preview-meta" class="kb-preview-meta"></p>
+        <div class="kb-preview-body">
+          <pre id="kb-preview-pre"></pre>
+        </div>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+    <script src="/menu-module.js"></script>
+  </body>
+</html>

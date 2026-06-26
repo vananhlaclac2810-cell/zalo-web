@@ -1,0 +1,9 @@
+node_modules/
+data/credentials.json
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+*.log
+.env
+npm-debug.log*

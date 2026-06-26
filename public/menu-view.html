@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thực đơn — Loky Food</title>
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-2: #eef1f6;
+        --text: #1a2230;
+        --muted: #6b7785;
+        --accent: #0068ff;
+        --border: #e3e7ee;
+        --warn-bg: #fff4e0;
+        --warn-fg: #b5701a;
+        --shadow: 0 1px 3px rgba(20, 30, 50, 0.08);
+      }
+      :root[data-theme="dark"] {
+        --bg: #0f1419;
+        --surface: #1a2332;
+        --surface-2: #243044;
+        --text: #e6edf3;
+        --muted: #8a98ac;
+        --accent: #2f86ff;
+        --border: #243044;
+        --warn-bg: rgba(255, 184, 77, 0.14);
+        --warn-fg: #ffb84d;
+        --shadow: none;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+        padding-bottom: 40px;
+      }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 0 14px;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        background: var(--bg);
+        padding: 14px 0 10px;
+        z-index: 5;
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar h1 {
+        font-size: 19px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .topbar h1 small {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+      button,
+      .btn {
+        font-family: inherit;
+        font-size: 14px;
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 12px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      button:hover,
+      .btn:hover {
+        border-color: var(--accent);
+      }
+      .btn-accent {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .date-label {
+        margin-left: auto;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .meal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 16px;
+        margin-top: 14px;
+      }
+      .meal h2 {
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .warn {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--warn-fg);
+        background: var(--warn-bg);
+        padding: 3px 9px;
+        border-radius: 7px;
+      }
+      .meal-note {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .dish {
+        border-top: 1px solid var(--border);
+        padding: 12px 0;
+      }
+      .dish:first-of-type {
+        border-top: none;
+        padding-top: 8px;
+      }
+      .dish-name {
+        font-weight: 600;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tag {
+        font-size: 11px;
+        background: var(--surface-2);
+        color: var(--muted);
+        border-radius: 20px;
+        padding: 2px 9px;
+      }
+      .tag.known {
+        background: rgba(0, 104, 255, 0.16);
+        color: var(--accent);
+      }
+      .ings {
+        list-style: none;
+        margin: 6px 0 0 4px;
+      }
+      .ings li {
+        color: var(--muted);
+        font-size: 14px;
+        padding: 2px 0;
+      }
+      .ings li b {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .method {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 6px;
+        font-style: italic;
+      }
+      .empty {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .state {
+        text-align: center;
+        color: var(--muted);
+        padding: 40px 0;
+      }
+      /* weekly grid */
+      .week-grid {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      .week-grid th,
+      .week-grid td {
+        border: 1px solid var(--border);
+        padding: 7px;
+        vertical-align: top;
+      }
+      .week-grid th {
+        background: var(--surface-2);
+        text-align: center;
+        font-size: 12px;
+      }
+      .week-grid td.meal-h {
+        background: var(--surface-2);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .week-grid td.cell {
+        cursor: pointer;
+      }
+      .week-grid td.cell.today {
+        outline: 2px solid var(--accent);
+      }
+      .hidden {
+        display: none !important;
+      }
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+        body {
+          background: #fff;
+        }
+        .meal {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <h1>🍲 Thực đơn <small id="brand-sub">Loky Food</small></h1>
+        <div class="nav no-print">
+          <button id="prev">◀</button>
+          <button id="today">Hôm nay</button>
+          <button id="next">▶</button>
+          <button id="toggle-week">🗓️ Cả tuần</button>
+          <button id="print">🖨️ In</button>
+          <button id="theme">🌙</button>
+          <span class="date-label" id="date-label"></span>
+        </div>
+      </header>
+
+      <main id="day-view">
+        <div class="state">Đang tải…</div>
+      </main>
+
+      <main id="week-view" class="hidden"></main>
+    </div>
+
+    <script src="/menu-view.js"></script>
+  </body>
+</html>
